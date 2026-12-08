@@ -32,8 +32,26 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "Android SDK not found at $SDK_ROOT"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-unpack
+            mv /tmp/cmdline-unpack/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-unpack
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install npm dependencies
         run: npm install
@@ -42,6 +60,7 @@ jobs:
         run: |
           npm run build
           npx cap sync android
+          rm -f android/app/src/main/java/com/ultimatestreetracer/game/MainActivity.java
 
       - name: Build Debug & Release APKs + AAB
         run: |
@@ -54,8 +73,9 @@ jobs:
           APK_UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           if [ -f "$APK_UNSIGNED" ]; then
             keytool -genkeypair -v -keystore /tmp/ci-release.keystore -alias usr_ci -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=Ultimate Street Racer,O=USR,C=US"
-            APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
-            "$APKSIGNER" sign --ks /tmp/ci-release.keystore --ks-pass pass:android123 --key-pass pass:android123 --out android/app/build/outputs/apk/release/ultimate-street-racer-release.apk "$APK_UNSIGNED"
+            BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+            "$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$APK_UNSIGNED" android/app/build/outputs/apk/release/app-release-aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" sign --ks /tmp/ci-release.keystore --ks-pass pass:android123 --key-pass pass:android123 --out android/app/build/outputs/apk/release/ultimate-street-racer-release.apk android/app/build/outputs/apk/release/app-release-aligned.apk
           fi
 
       - name: Upload Build Artifacts
@@ -64,8 +84,8 @@ jobs:
           name: ultimate-street-racer-android
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/ultimate-street-racer-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -75,5 +95,5 @@ jobs:
           generate_release_notes: true
           files: |
             android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/ultimate-street-racer-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
