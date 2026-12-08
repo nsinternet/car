@@ -1,0 +1,8 @@
+{
+  "name": "Ultimate Street Racer",
+  "description": "AAA 3D street racing game with custom supercars, 6 racing environments, career & drift modes, Web Audio synthesis, Firebase cloud saves & leaderboards, and Capacitor Android packaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Cloud-saved player progress, garage unlocks, upgrades, career progress, and racing statistics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driverName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "coins": {
+          "type": "integer"
+        },
+        "selectedCarId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownedCarIds": {
+          "type": "array"
+        },
+        "carCustomizations": {
+          "type": "object"
+        },
+        "achievements": {
+          "type": "array"
+        },
+        "careerWins": {
+          "type": "integer"
+        },
+        "totalRaces": {
+          "type": "integer"
+        },
+        "totalWins": {
+          "type": "integer"
+        },
+        "totalDriftScore": {
+          "type": "integer"
+        },
+        "bestTopSpeedKmh": {
+          "type": "integer"
+        },
+        "dailyStreak": {
+          "type": "integer"
+        },
+        "lastDailyClaimDay": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "driverName",
+        "coins",
+        "selectedCarId",
+        "ownedCarIds",
+        "carCustomizations",
+        "achievements",
+        "careerWins",
+        "totalRaces",
+        "totalWins",
+        "totalDriftScore",
+        "bestTopSpeedKmh",
+        "dailyStreak",
+        "lastDailyClaimDay",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Verified race finish submission for the global leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driverName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["career", "free_drive", "time_trial", "circuit", "traffic", "drift"]
+        },
+        "carId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "bestLapMs": {
+          "type": "integer"
+        },
+        "totalTimeMs": {
+          "type": "integer"
+        },
+        "topSpeedKmh": {
+          "type": "integer"
+        },
+        "driftScore": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "driverName",
+        "trackId",
+        "mode",
+        "carId",
+        "score",
+        "bestLapMs",
+        "totalTimeMs",
+        "topSpeedKmh",
+        "driftScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Owner-only cloud save profile for Ultimate Street Racer."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Global race leaderboard scores keyed by user and track/mode."
+    }
+  }
+}
