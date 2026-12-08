@@ -7,6 +7,7 @@ import { sharedAudio } from '../engine/audio';
 import { createParticleTexture } from '../engine/textures';
 import { buildTrackEnvironment } from '../engine/trackBuilder';
 import { createConfiguredRenderer, scheduleAfterDraw } from '../engine/webglGuard';
+import { triggerRacingHaptic } from '../services/nativeMobile';
 import type {
   CarCustomization,
   CarSpec,
@@ -459,6 +460,7 @@ export function RaceCanvas({
           collisions++;
           collisionCooldown = 0.6;
           sharedAudio.playCollision(0.75);
+          triggerRacingHaptic(35, 160);
         }
         // Gently align heading back toward track tangent
         const trackHeading = Math.atan2(prog.tangent.x, prog.tangent.z);
@@ -567,6 +569,7 @@ export function RaceCanvas({
             collisions++;
             collisionCooldown = 0.55;
             sharedAudio.playCollision(0.9);
+            triggerRacingHaptic(45, 190);
           }
         }
       }
@@ -593,6 +596,7 @@ export function RaceCanvas({
             collisions++;
             collisionCooldown = 0.75;
             sharedAudio.playCollision(1.2);
+            triggerRacingHaptic(65, 230);
           }
         } else if (d < 4.4 && tc.nearMissCooldown <= 0 && speedMs > 25) {
           tc.nearMissCooldown = 2.5;
